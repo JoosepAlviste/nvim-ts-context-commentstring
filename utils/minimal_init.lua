@@ -15,27 +15,21 @@ vim.opt.rtp:prepend(lazypath)
 -- Or some other small value (Vim default is 4000)
 vim.opt.updatetime = 100
 
+-- The Lua sample and its embedded Vimscript use Neovim's bundled parsers.
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'lua',
+  callback = function(args)
+    vim.treesitter.start(args.buf)
+  end,
+})
+
 require('lazy').setup {
   'JoosepAlviste/nvim-ts-context-commentstring',
-  {
-    'nvim-treesitter/nvim-treesitter',
-    build = ':TSUpdate',
-    config = function()
-      require('nvim-treesitter.configs').setup {
-        ensure_installed = { 'vim', 'lua' },
-        highlight = {
-          enable = true,
-        },
-      }
-    end,
-  },
   {
     'numToStr/Comment.nvim',
     config = function()
       require('Comment').setup {
-        pre_hook = function()
-          return vim.bo.commentstring
-        end,
+        pre_hook = require('ts_context_commentstring.integrations.comment_nvim').create_pre_hook(),
       }
     end,
   },
